@@ -92,7 +92,9 @@ const full=k=>{const n=count(k);return ((done[k]||0)&(2**n-1))==2**n-1};
 const fmt=(k,o)=>parse(k).toLocaleDateString('en-US',o);
 const framed=self!==top||!!window.claude;
 // both are registered app links: the phone opens the app when it is installed, the website when it isn't
-const link=r=>r.a=='Logos'?'https://ref.ly/'+encodeURI(r.l):'https://www.esv.org/verses/'+r.l.replace(/ /g,'+')+'/';
+// Logos only goes to the passage when the link names a Bible the reader owns and that has these books: the RSV. It opens at the first verse.
+const rsv=l=>{const[,b,c,v]=l.match(/^(\d?[A-Za-z]+)(\d+)(?:\.(\d+))?/);return 'https://ref.ly/logosres/rsv?ref=BibleRSV.'+b+c+'.'+(v||1)};
+const link=r=>r.a=='Logos'?rsv(r.l):'https://www.esv.org/verses/'+r.l.replace(/ /g,'+')+'/';
 
 let done=LS.get('done',{}), pend=LS.get('pend',{}), cur=today(), opened=cur, token=0, col=null, busy={};
 const cache={};
