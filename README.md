@@ -13,4 +13,4 @@ Add it to a phone's Home Screen from the browser's share or menu button. Ticks a
 
 ## Rebuilding the readings
 `w/` holds one file per week. `tools/build.py <eng-web.usfx.xml> tools/mcheyne.json w` rebuilds them; the World English
-Bible file comes from https://github.com/seven1m/open-bibles. After any change, raise the version in `sw.js`.
+Bible file comes from https://github.com/seven1m/open-bibles. After changing the readings, raise the version in `sw.js`.
