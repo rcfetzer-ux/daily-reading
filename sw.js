@@ -5,6 +5,9 @@ addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(asy
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!=location.origin)return;
   if(e.request.mode=='navigate')e.respondWith(caches.match('./').then(saved=>{ // newest page when the network answers quickly, else the saved one
-    const live=fetch(e.request);if(!saved)return live;
+    const home=new URL('./',location).pathname==u.pathname,live=home?fetch(u.href,{cache:'no-cache'}):fetch(e.request); // always ask for the newest page
+    // keep the newest page for offline use, even when it arrives too late to show now
+    if(home)e.waitUntil(live.then(r=>{if(r.ok){const copy=r.clone();return caches.open(C).then(c=>c.put('./',copy))}}).catch(()=>{}));
+    if(!saved)return live;
     return Promise.race([live.then(r=>r.ok?r:saved),new Promise(r=>setTimeout(r,2000,saved))]).catch(()=>saved)}));
   else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});

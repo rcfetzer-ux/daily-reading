@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Daily reading</title>
-<meta name="claude:search" content="A phone-first daily Bible reading app that opens to today's passages. Follows the M'Cheyne one-year plan plus a short daily portion of the deuterocanonical books and early Christian writings such as 1 Clement, the Didache and the Shepherd of Hermas. Read the full text on the page or open each passage in the ESV or Logos app, tick passages off, and move back or ahead by day. Red header, white page, large serif text. Also: Bible in a year, reading plan tracker, devotional.">
+<meta name="claude:search" content="A phone-first daily Bible reading app that opens to today's passages. Follows the M'Cheyne one-year plan plus a short daily portion of the deuterocanonical books and early Christian writings such as 1 Clement, the Didache and the Shepherd of Hermas. Read the full text on the page or open each passage in the ESV or Logos app, tick passages off, move back or ahead by day, and see progress for the day, week and year. Red header, white page, large serif text. Also: Bible in a year, reading plan tracker, devotional.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Daily reading"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -59,9 +59,24 @@ dialog::backdrop{background:#0008}
 #cal b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:400;border:2px solid transparent}
 #cal .half b{background:var(--tint);color:var(--rub)}#cal .full b{background:var(--red);color:#fff}
 #cal .now b{border-color:var(--rub);font-weight:700}#cal .sel b{text-decoration:underline;text-underline-offset:3px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#ring{position:relative;flex:none;width:76px;text-align:center;color:#fff}#ring svg{display:block;width:58px;margin:auto;transform:rotate(-90deg);fill:none;stroke:#ffffff47;stroke-width:6}
+#arc{stroke:#fff;stroke-dasharray:0 100;transition:stroke-dasharray .3s}#rn{position:absolute;top:0;left:0;right:0;line-height:58px;font-size:17px}#ring small{display:block;font-size:13px;line-height:1.3}
+#ring:focus-visible{outline-color:#fff}
+#pro section{padding:14px 0 16px;border-top:1px solid var(--line)}#pro h2{margin:0;font-size:26px}#pro h3{margin:0;color:var(--soft);font-size:16px;font-weight:400}
+.big{margin:0 0 10px;color:var(--soft)}.big b{font-size:30px;line-height:1.2;color:var(--ink);margin-right:4px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seg i{height:12px;border-radius:6px;background:var(--line)}.seg .on,.bar i,#wb .f,#mb .f{background:var(--rub)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
+#wb,#mb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:14px}#mb{grid-template-columns:repeat(12,1fr);gap:4px;font-size:13px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;height:64px;border-radius:6px;background:var(--line);overflow:hidden}#mb .col{height:52px}
+#wb button{color:var(--soft)}#wb .now{color:var(--ink);font-weight:700}#mb span{color:var(--soft)}
+#pace{margin:10px 0 14px}
+.set{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}select{font:inherit;font-size:16px;min-height:44px;max-width:62%;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){#arc{transition:none}}
 .fine{font-size:13px;color:var(--soft);margin:10px 0 0}
 </style></head><body>
-<header><div class="in"><p id="dow">Today</p><h1 id="date">Daily reading</h1></div></header>
+<header><div class="in hd"><div><p id="dow">Today</p><h1 id="date">Daily reading</h1></div>
+<button id="ring" aria-label="Progress"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle id="arc" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="rn">0/4</b><small>Progress</small></button></div></header>
 <button id="note" hidden><span class="in" style="display:block"></span></button>
 <main><ul id="list" class="in"></ul><div id="text" class="in"></div></main>
 <nav aria-label="Days"><div>
@@ -69,10 +84,18 @@ dialog::backdrop{background:#0008}
 <button id="mid" aria-label="Choose a day">Today</button>
 <button id="next" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 </div></nav>
+<dialog id="pro" aria-labelledby="pt"><div class="sh">
+<div class="row"><h2 id="pt">Progress</h2><button id="pcl">Close</button></div>
+<section><h3>Today</h3><p class="big"><b id="td"></b> <span id="tds"></span></p><div class="seg" id="tb"></div></section>
+<section><h3>This week</h3><p class="big"><b id="wk"></b> <span id="wks"></span></p><div id="wb"></div></section>
+<section><h3 id="yh">This year</h3><p class="big"><b id="yr"></b> <span id="yrs"></span></p><div class="bar"><i id="yb"></i></div><p id="pace"></p><div id="mb"></div></section>
+<p class="fine" id="opt"></p></div></dialog>
 <dialog id="dlg" aria-label="Choose a day"><div class="sh">
 <div class="row"><button id="mp" aria-label="Previous month">‹</button><strong id="mn"></strong><button id="mx" aria-label="Next month">›</button></div>
 <div id="cal"></div>
 <div class="row"><button id="tod">Go to today</button><span><button id="sm" aria-label="Smaller text">A−</button><button id="lg" aria-label="Larger text">A+</button></span><button id="cls">Close</button></div>
+<label class="row set" for="lg-bible"><span>Logos buttons</span><select id="lg-bible"><option value="rsv">RSV</option><option value="rsvce">RSV Catholic Edition</option><option value="nrsv">NRSV</option><option value="nrsvce">NRSV Catholic Edition</option><option value="nabre">NABRE</option><option value="off">Hide</option></select></label>
+<p class="fine">Logos opens the extra readings in the Bible you choose, if it’s in your Logos library.</p>
 <p class="fine">M’Cheyne’s calendar with a daily portion of the deuterocanonical books and early Christian writings added. Text on this page: Berean Standard Bible for the four standard readings; World English Bible for the deuterocanonical books; J. B. Lightfoot (1891) for the early writings; M. R. James (1924) for the Apocalypse of Peter. All public domain in the US.</p>
 </div></dialog>
 <script>
@@ -86,15 +109,17 @@ const today=()=>key(new Date());
 const shift=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
 // index into the 365-day plan; February 29 has no readings (-1)
 const idx=k=>{const[,m,d]=k.split('-').map(Number);return m==2&&d==29?-1:Math.round((Date.UTC(2027,m-1,d)-Date.UTC(2027,0,1))/DAY)};
-const SHORT=[24,28,29]; // days between the Esther additions: four readings, not five
-const count=k=>{const i=idx(k);return i<0?0:SHORT.includes(i)?4:5};
-const full=k=>{const n=count(k);return ((done[k]||0)&(2**n-1))==2**n-1};
+// Only M'Cheyne's four readings (bits 0-3) count toward progress. Bit 4, the extra reading, is saved but optional.
+const count=k=>idx(k)<0?0:4;
+const got=k=>count(k)?[1,2,4,8].filter(b=>(done[k]||0)&b).length:0;
+const full=k=>count(k)>0&&got(k)==4;
 const fmt=(k,o)=>parse(k).toLocaleDateString('en-US',o);
 const framed=self!==top||!!window.claude;
 // both are registered app links: the phone opens the app when it is installed, the website when it isn't
-// Logos only goes to the passage when the link names a Bible the reader owns and that has these books: the RSV. It opens at the first verse.
-const rsv=l=>{const[,b,c,v]=l.match(/^(\d?[A-Za-z]+)(\d+)(?:\.(\d+))?/);return 'https://ref.ly/logosres/rsv?ref=BibleRSV.'+b+c+'.'+(v||1)};
-const link=r=>r.a=='Logos'?rsv(r.l):'https://www.esv.org/verses/'+r.l.replace(/ /g,'+')+'/';
+// Logos only goes to the passage when the link names a Bible the reader owns and that has these books. It opens at the first verse.
+let bible=LS.get('bible','rsv');
+const logos=l=>{const[,b,c,v]=l.match(/^(\d?[A-Za-z]+)(\d+)(?:\.(\d+))?/);return 'https://ref.ly/logosres/'+bible+'?ref=Bible'+bible.toUpperCase()+'.'+b+c+'.'+(v||1)};
+const link=r=>r.a=='Logos'?logos(r.l):'https://www.esv.org/verses/'+r.l.replace(/ /g,'+')+'/';
 
 let done=LS.get('done',{}), pend=LS.get('pend',{}), cur=today(), opened=cur, token=0, col=null, busy={};
 const cache={};
@@ -124,7 +149,7 @@ async function flush(k){
 // ---- drawing
 const TICK='<i><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.4 3.4L13 4.8"/></svg></i>';
 const toggle=(i,on)=>setDone(cur,on===undefined?(done[cur]||0)^(1<<i):(done[cur]||0)|(1<<i));
-function appLink(r,i){if(!r.l)return ''; // the early Christian writings are read here only
+function appLink(r,i){if(!r.l||r.a=='Logos'&&bible=='off')return ''; // the early Christian writings are read here only
   const a=el('a','app',r.a);a.href=link(r);a.setAttribute('aria-label','Open '+r.t+' in '+r.a);
   if(framed)a.target='_blank',a.rel='noopener';
   const k=cur;a.onclick=()=>setTimeout(()=>setDone(k,(done[k]||0)|(1<<i)),300);return a}
@@ -152,12 +177,14 @@ function paint(){ // ticks, note and finish line only
   const t=today(),n=$('note'),s=n.firstChild;n.hidden=true;
   if(cur!=t){n.hidden=false;s.textContent='Back to today';n.onclick=()=>show(today())}
   else{
-    const first=Object.keys(done).filter(k=>done[k]&&k<t).sort()[0],miss=[];
+    const first=Object.keys(done).filter(k=>got(k)&&k<t).sort()[0],miss=[];
     if(first)for(let k=first;k<t;k=shift(k,1))if(count(k)&&!full(k))miss.push(k);
     if(miss.length){n.hidden=false;s.textContent=(miss.length==1?'1 unfinished day':miss.length+' unfinished days')+': go to '+fmt(miss[0],{month:'long',day:'numeric'});n.onclick=()=>show(miss[0])}
   }
   const f=$('fin');if(f)f.firstChild.textContent=full(cur)?'All read for '+fmt(cur,{month:'long',day:'numeric'})+'.':'End of the readings for '+fmt(cur,{month:'long',day:'numeric'})+'.';
+  const g=got(cur);$('rn').textContent=count(cur)?g+'/4':'–';$('arc').style.strokeDasharray=g*25+' 100';$('ring').setAttribute('aria-label','Progress: '+g+' of '+count(cur)+' readings done');
   if($('dlg').open)month();
+  if($('pro').open)stats();
 }
 async function show(k){
   cur=k;const my=++token;head();scrollTo(0,0);
@@ -170,7 +197,7 @@ async function show(k){
   const secs=[];
   L.replaceChildren(...R.map((r,i)=>{
     const li=el('li'),c=el('button','ck');c.dataset.i=i;c.innerHTML=TICK;c.setAttribute('aria-label','Read '+r.t);c.onclick=()=>toggle(i);
-    const g=el('button','go');g.append(el('b','',r.t),el('small','',r.m+' min'));g.setAttribute('aria-label','Read '+r.t+' here');g.onclick=()=>secs[i].scrollIntoView();
+    const g=el('button','go');g.append(el('b','',r.t),el('small','',r.m+' min'+(i>3?', optional':'')));g.setAttribute('aria-label','Read '+r.t+' here');g.onclick=()=>secs[i].scrollIntoView();
     li.append(c,g,appLink(r,i));return li}));
   T.replaceChildren(...R.map((r,i)=>{
     const s=el('section'),x=el('div','tx'),e=el('div','end'),m=el('button','mk');x.append(blocks(r.x));
@@ -179,13 +206,35 @@ async function show(k){
   f.append(el('div'),b);T.append(f);paint();
   week(Math.floor(Math.max(0,idx(nx))/7)).catch(()=>{});
 }
+// ---- progress sheet
+const plural=(n,w)=>n.toLocaleString('en-US')+' '+w+(n==1?'':'s');
+function stats(){
+  const t=today(),d=parse(t),y=d.getFullYear(),g=got(t),n=count(t);
+  $('td').textContent=n?g+' of 4':'Leap day';$('tds').textContent=n?g==4?'done for today':'readings done':'nothing scheduled';
+  $('tb').replaceChildren(...[1,2,4,8].map(b=>el('i',(done[t]||0)&b?'on':'')));
+  const sun=shift(t,-d.getDay()),W=Array.from({length:7},(_,i)=>shift(sun,i)),col=(v,c)=>{const o=el('div','col'),f=el('div','f');f.style.height=v*100+'%';o.append(f);return o};
+  const wg=W.reduce((a,k)=>a+got(k),0),wn=W.reduce((a,k)=>a+count(k),0);
+  $('wk').textContent=wg+' of '+wn;$('wks').textContent='readings done';
+  $('wb').replaceChildren(...W.map(k=>{const b=el('button',k==t?'now':'');b.append(col(got(k)/4),el('span','',fmt(k,{weekday:'narrow'})));b.setAttribute('aria-label',fmt(k,{weekday:'long',month:'long',day:'numeric'})+': '+got(k)+' of '+count(k));b.onclick=()=>{$('pro').close();show(k)};return b}));
+  const M=Array(12).fill(0),N=Array(12).fill(0);let yg=0,days=0,ahead=0,extra=0;
+  for(let k=y+'-01-01';k<=y+'-12-31';k=shift(k,1)){const a=got(k),m=+k.slice(5,7)-1;M[m]+=a;N[m]+=count(k);yg+=a;if(full(k))days++;if(k>t)ahead+=a;if((done[k]||0)&16)extra++}
+  const pc=yg/14.6;$('yh').textContent='This year, '+y;
+  $('yr').textContent=(yg&&pc<1?pc.toFixed(1):yg<1460?Math.min(99,Math.round(pc)):100)+'%';$('yrs').textContent=yg.toLocaleString('en-US')+' of 1,460 readings, '+plural(days,'full day');
+  $('yb').style.width=pc+'%';
+  const first=Object.keys(done).filter(k=>got(k)&&k<=t).sort()[0];let miss=0;if(first)for(let k=first;k<t;k=shift(k,1))miss+=count(k)-got(k);
+  $('pace').textContent=!yg&&!first?'Tick your first reading to start.':[miss?plural(miss,'reading')+' to catch up':first?'All caught up':'',ahead?plural(ahead,'reading')+' ahead':''].filter(Boolean).join(', ')+'.';
+  $('mb').replaceChildren(...M.map((v,i)=>{const b=el('div');b.setAttribute('role','img');b.setAttribute('aria-label',new Date(y,i,1).toLocaleDateString('en-US',{month:'long'})+': '+v+' of '+N[i]);b.append(col(v/N[i]),el('span','','JFMAMJJASOND'[i]));return b}));
+  $('opt').textContent='Counts M’Cheyne’s four daily readings. The extra readings are optional and don’t affect any total here'+(extra?' ('+extra.toLocaleString('en-US')+' read this year).':'.');
+}
+$('ring').onclick=()=>{$('pro').showModal();stats()};$('pcl').onclick=()=>$('pro').close();
+$('pro').onclick=e=>{if(e.target==$('pro'))$('pro').close()};
 // ---- calendar sheet
 let mo;
 function month(){
   const y=mo.getFullYear(),m=mo.getMonth(),t=today();$('mn').textContent=mo.toLocaleDateString('en-US',{month:'long',year:'numeric'});
   const c=[...'SMTWTFS'].map(x=>el('span','',x));for(let i=mo.getDay();i--;)c.push(el('i'));
-  for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++){const k=key(new Date(y,m,d)),f=count(k)&&full(k),b=el('button',(f?'full':done[k]?'half':'')+(k==t?' now':'')+(k==cur?' sel':''));
-    b.append(el('b','',d));b.setAttribute('aria-label',fmt(k,{month:'long',day:'numeric'})+(f?', read':done[k]?', partly read':''));b.onclick=()=>{$('dlg').close();show(k)};c.push(b)}
+  for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++){const k=key(new Date(y,m,d)),f=count(k)&&full(k),b=el('button',(f?'full':got(k)?'half':'')+(k==t?' now':'')+(k==cur?' sel':''));
+    b.append(el('b','',d));b.setAttribute('aria-label',fmt(k,{month:'long',day:'numeric'})+(f?', read':got(k)?', partly read':''));b.onclick=()=>{$('dlg').close();show(k)};c.push(b)}
   $('cal').replaceChildren(...c)}
 const mv=n=>{mo=new Date(mo.getFullYear(),mo.getMonth()+n,1);month()};
 $('mid').onclick=()=>{const d=parse(cur);mo=new Date(d.getFullYear(),d.getMonth(),1);month();$('dlg').showModal()};
@@ -193,9 +242,10 @@ $('mp').onclick=()=>mv(-1);$('mx').onclick=()=>mv(1);$('cls').onclick=()=>$('dlg
 $('tod').onclick=()=>{$('dlg').close();show(today())};
 $('dlg').onclick=e=>{if(e.target==$('dlg'))$('dlg').close()};
 let fs=LS.get('fs',19);const size=n=>{fs=Math.min(30,Math.max(15,fs+n));LS.set('fs',fs);document.documentElement.style.setProperty('--fs',fs+'px')};size(0);
+$('lg-bible').value=bible;$('lg-bible').onchange=e=>{bible=e.target.value;LS.set('bible',bible);const y=scrollY;show(cur).then(()=>scrollTo(0,y))};
 $('sm').onclick=()=>size(-1);$('lg').onclick=()=>size(1);
 $('prev').onclick=()=>show(shift(cur,-1));$('next').onclick=()=>show(shift(cur,1));
-addEventListener('keydown',e=>{if($('dlg').open||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key=='ArrowLeft')show(shift(cur,-1));if(e.key=='ArrowRight')show(shift(cur,1))});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key=='ArrowLeft')show(shift(cur,-1));if(e.key=='ArrowRight')show(shift(cur,1))});
 // left open overnight: coming back lands on the new day
 const wake=()=>{if(document.hidden)return;const t=today();if(t!=opened){opened=t;show(t)}Object.keys(pend).forEach(flush)};
 document.addEventListener('visibilitychange',wake);addEventListener('pageshow',wake);
