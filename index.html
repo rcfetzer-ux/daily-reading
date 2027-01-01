@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Daily reading</title>
+<meta name="claude:search" content="A phone-first daily Bible reading app that opens to today's passages. Follows the M'Cheyne one-year plan plus a short daily portion of the deuterocanonical books and early Christian writings such as 1 Clement, the Didache and the Shepherd of Hermas. Read the full text on the page or open each passage in the ESV or Logos app, tick passages off, and move back or ahead by day. Red header, white page, large serif text. Also: Bible in a year, reading plan tracker, devotional.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily reading"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:Literata;src:url(literata.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151211);--ink:light-dark(#1c1817,#ece5e1);--soft:light-dark(#6b605d,#a89c97);--line:light-dark(#e6dfdc,#332c2a);--red:light-dark(#b0261c,#8e2018);--rub:light-dark(#b0261c,#f0857a);--tint:light-dark(#fbeeec,#2a1917);--fs:19px;--sb:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Literata,Georgia,serif;overflow-x:clip;padding-bottom:calc(76px + var(--sb))}
+button,a{font:inherit;color:inherit;text-decoration:none;touch-action:manipulation}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--rub);outline-offset:2px}
+.in{max-width:660px;margin:auto;padding:0 max(18px,env(safe-area-inset-left,0px))}
+header{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 22px) 0 20px}
+h1{margin:0;font-size:38px;line-height:1.05;font-weight:600;letter-spacing:-.01em}
+header p{margin:0 0 4px;font-size:17px}
+#note{display:block;width:100%;text-align:left;background:var(--tint);color:var(--rub);min-height:48px;font-size:16px;font-weight:600}
+#note[hidden]{display:none}
+#list{list-style:none;margin:0 auto;padding-top:4px}
+#list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line);min-height:66px}
+.ck{width:44px;height:60px;display:grid;place-items:center start}
+.ck i{width:28px;height:28px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center}
+.ck svg{width:16px;opacity:0}
+[aria-pressed=true]>i{background:var(--red);border-color:var(--red)}[aria-pressed=true] svg{opacity:1}
+.go{display:block;padding:9px 8px 9px 0;text-align:left;min-height:60px}
+.go b{display:block;font-size:20px;line-height:1.2;font-weight:600}.go small{font-size:14px;color:var(--soft)}
+.done .go b{color:var(--soft);font-weight:400}
+.app{display:inline-flex;align-items:center;justify-content:center;min-width:92px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--tint);color:var(--rub);font-size:16px;font-weight:600;gap:6px;white-space:nowrap}
+section{padding-top:38px}
+h2{font-size:32px;line-height:1.1;margin:0 0 14px;font-weight:600}
+h3{font-size:1.05em;color:var(--rub);margin:1.5em 0 .5em;line-height:1.25}
+.tx{font-size:var(--fs);line-height:1.62;overflow-wrap:break-word}
+.tx p{margin:0 0 .85em}.tx .q,.tx .q2{margin:0;padding-left:1.1em;text-indent:-1.1em}.tx .q2{padding-left:2.3em}
+.tx .b{height:.8em}.tx .d{font-style:italic;color:var(--soft)}
+.tx :is(.q,.q2)+p:not(.q,.q2){margin-top:.85em}
+sup{font-size:.62em;line-height:0;color:var(--rub);font-weight:600;margin-right:.25em;text-indent:0}
+.end{display:flex;gap:10px;margin:22px 0 0;padding-bottom:38px;border-bottom:1px solid var(--line)}
+.mk{flex:1;min-height:52px;border-radius:26px;background:var(--red);color:#fff;font-weight:600}
+.mk[aria-pressed=true]{background:var(--tint);color:var(--rub)}
+.end .app{min-height:52px;border-radius:26px}
+#fin{text-align:center;padding:34px 0 30px;font-size:18px}
+#fin button{color:var(--rub);font-weight:600;min-height:48px;padding:0 12px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--sb);z-index:2}
+nav div{display:grid;grid-template-columns:84px 1fr 84px;max-width:660px;margin:auto}
+nav button{min-height:60px;font-weight:600}nav svg{width:26px;height:26px;display:block;margin:auto;color:var(--rub)}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:660px;max-height:88%;background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0;overflow:auto}
+dialog::backdrop{background:#0008}
+.sh{padding:16px 18px calc(18px + var(--sb))}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row strong{font-size:20px}.row button{min-width:48px;min-height:48px;font-weight:600;color:var(--rub)}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+#cal span{font-size:13px;color:var(--soft);padding:6px 0}
+#cal button{height:46px;display:grid;place-items:center}
+#cal b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:400;border:2px solid transparent}
+#cal .half b{background:var(--tint);color:var(--rub)}#cal .full b{background:var(--red);color:#fff}
+#cal .now b{border-color:var(--rub);font-weight:700}#cal .sel b{text-decoration:underline;text-underline-offset:3px}
+.fine{font-size:13px;color:var(--soft);margin:10px 0 0}
+</style></head><body>
+<header><div class="in"><p id="dow">Today</p><h1 id="date">Daily reading</h1></div></header>
+<button id="note" hidden><span class="in" style="display:block"></span></button>
+<main><ul id="list" class="in"></ul><div id="text" class="in"></div></main>
+<nav aria-label="Days"><div>
+<button id="prev" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="mid" aria-label="Choose a day">Today</button>
+<button id="next" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</div></nav>
+<dialog id="dlg" aria-label="Choose a day"><div class="sh">
+<div class="row"><button id="mp" aria-label="Previous month">‹</button><strong id="mn"></strong><button id="mx" aria-label="Next month">›</button></div>
+<div id="cal"></div>
+<div class="row"><button id="tod">Go to today</button><span><button id="sm" aria-label="Smaller text">A−</button><button id="lg" aria-label="Larger text">A+</button></span><button id="cls">Close</button></div>
+<p class="fine">M’Cheyne’s calendar with a daily portion of the deuterocanonical books and early Christian writings added. Text on this page: Berean Standard Bible for the four standard readings; World English Bible for the deuterocanonical books; J. B. Lightfoot (1891) for the early writings; M. R. James (1924) for the Apocalypse of Peter. All public domain in the US.</p>
+</div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const DAY=864e5, pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>key(new Date());
+const shift=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
+// index into the 365-day plan; February 29 has no readings (-1)
+const idx=k=>{const[,m,d]=k.split('-').map(Number);return m==2&&d==29?-1:Math.round((Date.UTC(2027,m-1,d)-Date.UTC(2027,0,1))/DAY)};
+const SHORT=[24,28,29]; // days between the Esther additions: four readings, not five
+const count=k=>{const i=idx(k);return i<0?0:SHORT.includes(i)?4:5};
+const full=k=>{const n=count(k);return ((done[k]||0)&(2**n-1))==2**n-1};
+const fmt=(k,o)=>parse(k).toLocaleDateString('en-US',o);
+const framed=self!==top||!!window.claude;
+// both are registered app links: the phone opens the app when it is installed, the website when it isn't
+const link=r=>r.a=='Logos'?'https://ref.ly/'+encodeURI(r.l):'https://www.esv.org/verses/'+r.l.replace(/ /g,'+')+'/';
+
+let done=LS.get('done',{}), pend=LS.get('pend',{}), cur=today(), opened=cur, token=0, col=null, busy={};
+const cache={};
+const week=w=>cache[w]??=fetch('w/'+pad(w)+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).catch(e=>{delete cache[w];throw e});
+
+// ---- saving: this device first, then the synced store when there is one
+function setDone(k,m){done[k]=m;pend[k]=1;LS.set('done',done);LS.set('pend',pend);flush(k);paint()}
+async function flush(k){
+  if(!col||busy[k])return; busy[k]=1;
+  try{let m;do{m=done[k]||0;await col.doc(k).set({m})}while(m!==(done[k]||0));delete pend[k];LS.set('pend',pend)}catch{}
+  delete busy[k];
+}
+(async()=>{try{
+  if(!window.claude)return;
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]); if(!db||!user)return;
+  const id=await user.id(); if(!id)return;
+  col=db.collection('data/users/'+id);
+  col.onSnapshot(s=>{
+    if(s.metadata?.fromCache)return;
+    const d={};for(const x of s.docs){const v=x.data();if(/^\d{4}-\d\d-\d\d$/.test(x.id)&&Number.isInteger(v.m))d[x.id]=v.m}
+    for(const k in pend)d[k]=done[k]||0;
+    done=d;LS.set('done',done);paint();
+  },()=>{});
+  Object.keys(pend).forEach(flush);
+}catch{}})();
+
+// ---- drawing
+const TICK='<i><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.4 3.4L13 4.8"/></svg></i>';
+const toggle=(i,on)=>setDone(cur,on===undefined?(done[cur]||0)^(1<<i):(done[cur]||0)|(1<<i));
+function appLink(r,i){const a=el('a','app',r.a);a.href=link(r);a.setAttribute('aria-label',r.l?'Open '+r.t+' in '+r.a:'Open '+r.a); // no passage link exists for the early Christian writings: this just opens Logos
+  if(framed)a.target='_blank',a.rel='noopener';
+  const k=cur;a.onclick=()=>setTimeout(()=>setDone(k,(done[k]||0)|(1<<i)),300);return a}
+function blocks(x){
+  const f=document.createDocumentFragment();let p=null,v='';
+  for(const[s,n,t]of x){
+    if(s=='b'){f.append(el('div','b'));p=null;continue}
+    if(s=='h'||s=='c'){f.append(el('h3','',t));p=null;if(s=='c')v='';continue}
+    if(s!='+'||!p){p=el('p',s=='+'?'p':s);f.append(p)}
+    if(n&&n!==v){p.append(el('sup','',n));v=n}
+    p.append(t);
+  }
+  return f}
+function head(){
+  const t=today(),d=Math.round((parse(cur)-parse(t))/DAY);
+  const rel=d==0?'Today':d==-1?'Yesterday':d==1?'Tomorrow':'';
+  $('dow').textContent=fmt(cur,{weekday:'long'})+(rel?', '+rel.toLowerCase():'');
+  $('date').textContent=fmt(cur,{month:'long',day:'numeric'});
+  $('mid').textContent=rel||fmt(cur,{month:'short',day:'numeric'});
+}
+function paint(){ // ticks, note and finish line only
+  const m=done[cur]||0;
+  document.querySelectorAll('[data-i]').forEach(b=>{const on=!!(m&1<<b.dataset.i);b.setAttribute('aria-pressed',on);
+    b.closest('li')?.classList.toggle('done',on); if(b.className=='mk')b.textContent=on?'Read':'Mark as read'});
+  const t=today(),n=$('note'),s=n.firstChild;n.hidden=true;
+  if(cur!=t){n.hidden=false;s.textContent='Back to today';n.onclick=()=>show(today())}
+  else{
+    const first=Object.keys(done).filter(k=>done[k]&&k<t).sort()[0],miss=[];
+    if(first)for(let k=first;k<t;k=shift(k,1))if(count(k)&&!full(k))miss.push(k);
+    if(miss.length){n.hidden=false;s.textContent=(miss.length==1?'1 unfinished day':miss.length+' unfinished days')+': go to '+fmt(miss[0],{month:'long',day:'numeric'});n.onclick=()=>show(miss[0])}
+  }
+  const f=$('fin');if(f)f.firstChild.textContent=full(cur)?'All read for '+fmt(cur,{month:'long',day:'numeric'})+'.':'End of the readings for '+fmt(cur,{month:'long',day:'numeric'})+'.';
+  if($('dlg').open)month();
+}
+async function show(k){
+  cur=k;const my=++token;head();scrollTo(0,0);
+  const L=$('list'),T=$('text'),i=idx(k);
+  if(i<0){L.replaceChildren();T.replaceChildren(el('p','','Leap day. The plan has no readings today, so it’s a good day to catch up.'));paint();return}
+  let R;const slow=setTimeout(()=>{if(my==token){L.replaceChildren();T.replaceChildren(el('p','','Loading the readings…'))}},250);
+  try{R=(await week(Math.floor(i/7)))[i%7]}catch{clearTimeout(slow);if(my!=token)return;
+    L.replaceChildren();const b=el('button','mk','Try again');b.style.cssText='width:100%';b.onclick=()=>show(k);T.replaceChildren(el('p','','The readings didn’t load. Check your connection.'),b);paint();return}
+  clearTimeout(slow);if(my!=token)return;
+  const secs=[];
+  L.replaceChildren(...R.map((r,i)=>{
+    const li=el('li'),c=el('button','ck');c.dataset.i=i;c.innerHTML=TICK;c.setAttribute('aria-label','Read '+r.t);c.onclick=()=>toggle(i);
+    const g=el('button','go');g.append(el('b','',r.t),el('small','',r.m+' min'));g.setAttribute('aria-label','Read '+r.t+' here');g.onclick=()=>secs[i].scrollIntoView();
+    li.append(c,g,appLink(r,i));return li}));
+  T.replaceChildren(...R.map((r,i)=>{
+    const s=el('section'),x=el('div','tx'),e=el('div','end'),m=el('button','mk');x.append(blocks(r.x));
+    m.dataset.i=i;m.onclick=()=>toggle(i);e.append(m,appLink(r,i));s.append(el('h2','',r.t),x,e);secs.push(s);return s}));
+  const f=el('div');f.id='fin';const nx=shift(k,1),b=el('button','','Go to '+fmt(nx,{weekday:'long',month:'long',day:'numeric'}));b.onclick=()=>show(nx);
+  f.append(el('div'),b);T.append(f);paint();
+  week(Math.floor(Math.max(0,idx(nx))/7)).catch(()=>{});
+}
+// ---- calendar sheet
+let mo;
+function month(){
+  const y=mo.getFullYear(),m=mo.getMonth(),t=today();$('mn').textContent=mo.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const c=[...'SMTWTFS'].map(x=>el('span','',x));for(let i=mo.getDay();i--;)c.push(el('i'));
+  for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++){const k=key(new Date(y,m,d)),f=count(k)&&full(k),b=el('button',(f?'full':done[k]?'half':'')+(k==t?' now':'')+(k==cur?' sel':''));
+    b.append(el('b','',d));b.setAttribute('aria-label',fmt(k,{month:'long',day:'numeric'})+(f?', read':done[k]?', partly read':''));b.onclick=()=>{$('dlg').close();show(k)};c.push(b)}
+  $('cal').replaceChildren(...c)}
+const mv=n=>{mo=new Date(mo.getFullYear(),mo.getMonth()+n,1);month()};
+$('mid').onclick=()=>{const d=parse(cur);mo=new Date(d.getFullYear(),d.getMonth(),1);month();$('dlg').showModal()};
+$('mp').onclick=()=>mv(-1);$('mx').onclick=()=>mv(1);$('cls').onclick=()=>$('dlg').close();
+$('tod').onclick=()=>{$('dlg').close();show(today())};
+$('dlg').onclick=e=>{if(e.target==$('dlg'))$('dlg').close()};
+let fs=LS.get('fs',19);const size=n=>{fs=Math.min(30,Math.max(15,fs+n));LS.set('fs',fs);document.documentElement.style.setProperty('--fs',fs+'px')};size(0);
+$('sm').onclick=()=>size(-1);$('lg').onclick=()=>size(1);
+$('prev').onclick=()=>show(shift(cur,-1));$('next').onclick=()=>show(shift(cur,1));
+addEventListener('keydown',e=>{if($('dlg').open||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key=='ArrowLeft')show(shift(cur,-1));if(e.key=='ArrowRight')show(shift(cur,1))});
+// left open overnight: coming back lands on the new day
+const wake=()=>{if(document.hidden)return;const t=today();if(t!=opened){opened=t;show(t)}Object.keys(pend).forEach(flush)};
+document.addEventListener('visibilitychange',wake);addEventListener('pageshow',wake);
+// own-site install: icon, manifest and offline copy
+if(!framed&&location.protocol=='https:'||!framed&&location.hostname=='localhost'){
+  for(const[r,h]of[['manifest','manifest.json'],['apple-touch-icon','icon-180.png'],['icon','icon-180.png']]){const l=el('link');l.rel=r;l.href=h;document.head.append(l)}
+  navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+show(cur);
+}
+</script></body></html>
